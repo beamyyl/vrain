@@ -95,8 +95,15 @@ characters (Noto Sans CJK, for one).
 
 ## vrainrc
 
-`~/.config/vrain/vrainrc` holds `set` lines, run at startup. `:w` writes it for you, but you can also
-write it by hand. Lines starting with `"` or `#` are comments.
+`~/.config/vrain/vrainrc` holds `set` lines, run at startup. Lines starting with `"` or `#` are
+comments. Three ways to get one with every option in it, each explained:
+
+- `:w` inside vrain saves what's on screen (and overwrites the file, like vim).
+- `vrain --write-config` writes one, but won't overwrite yours. Other options on the line go in too:
+  `vrain -c vaporwave -t kanji --write-config`.
+- `vrain --print-config` only prints it.
+
+You can also write it by hand:
 
 ```vim
 " pastel rain that follows the terminal theme

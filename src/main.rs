@@ -24,6 +24,9 @@ usage: vrain [options]
   -m, --message TEXT   show TEXT in the middle (\\n for a new line)
   -S, --screensaver    quit on any key
   -l, --list           list the colors and character sets
+  --print-config       print a vrainrc with every option, set as they are now
+  --write-config       save that as ~/.config/vrain/vrainrc (if you don't have one yet);
+                       other options on the line go in too: vrain -c pink --write-config
   --OPTION=VALUE       any option below, like in vrainrc; --noOPTION turns one off
   -h, --help           this help
   -V, --version        version
@@ -41,6 +44,8 @@ fn main() -> anyhow::Result<()> {
     let mut settings = Settings::default();
     let rc_errors = settings.load_rc();
     let mut screensaver = false;
+    // after all the other options, so `vrain -c pink --write-config` saves pink
+    let mut config_action: Option<&str> = None;
 
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -58,6 +63,14 @@ fn main() -> anyhow::Result<()> {
                 list();
                 return Ok(());
             }
+            "--print-config" => {
+                config_action = Some("print");
+                Ok(())
+            }
+            "--write-config" => {
+                config_action = Some("write");
+                Ok(())
+            }
             "-S" | "--screensaver" => {
                 screensaver = true;
                 Ok(())
@@ -74,6 +87,26 @@ fn main() -> anyhow::Result<()> {
             },
         };
         res.map_err(anyhow::Error::msg)?;
+    }
+
+    match config_action {
+        Some("print") => {
+            print!("{}", settings.to_rc());
+            return Ok(());
+        }
+        Some(_) => {
+            let path = settings::config_file();
+            if path.exists() {
+                anyhow::bail!("{} already exists; :w inside vrain rewrites it, vrain --print-config shows it", path.display());
+            }
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            std::fs::write(&path, settings.to_rc())?;
+            println!("wrote {}", path.display());
+            return Ok(());
+        }
+        None => {}
     }
 
     let mut terminal = ratatui::init();
