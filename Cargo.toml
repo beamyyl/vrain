@@ -1,0 +1,9 @@
+[package]
+name = "vrain"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.104"
+dirs = "7.0.0"
+ratatui = "0.30"
